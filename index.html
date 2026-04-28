@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Disease Risk Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        input, button {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            cursor: pointer;
+        }
+
+        .cards {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .card {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .high { background: #ef4444; }
+        .medium { background: #f59e0b; }
+        .low { background: #10b981; }
+
+        /* GRAPH SECTION */
+        .graph {
+            margin-top: 20px;
+        }
+
+        .graph img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;  /* 🔥 prevents stretching */
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .insights {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI Disease Risk Dashboard</h1>
+
+<input type="number" id="month" placeholder="Month (1-12)">
+<button onclick="load()">Analyze</button>
+
+<div class="cards" id="cards"></div>
+
+<!-- GRAPHS (CRISP) -->
+<div class="graph">
+    <img src="/images/bar_chart.png">
+</div>
+
+<div class="graph">
+    <img src="/images/line_chart.png">
+</div>
+
+<div class="graph">
+    <img src="/images/pie_chart.png">
+</div>
+
+<div class="insights" id="insights"></div>
+
+</div>
+
+<script>
+async function load() {
+    const month = document.getElementById("month").value;
+
+    const res = await fetch(`/top3?month=${month}`);
+    const data = await res.json();
+
+    const cards = document.getElementById("cards");
+    cards.innerHTML = "";
+
+    let values = [];
+
+    data.forEach(d => {
+        cards.innerHTML += `
+            <div class="card ${d.risk.toLowerCase()}">
+                <h3>${d.disease}</h3>
+                <p>${d.risk}</p>
+                <p>${d.score}</p>
+            </div>
+        `;
+        values.push(d.score);
+    });
+
+    const top = data[0];
+
+    document.getElementById("insights").innerHTML = `
+        <h3>Analysis</h3>
+        <p>• Highest risk disease: <b>${top.disease}</b></p>
+        <p>• Risk level: ${top.risk}</p>
+        <p>• Trend shows seasonal variation (dip mid-year, rise towards winter)</p>
+        <p>• Preventive focus should target top diseases</p>
+    `;
+}
+</script>
+
+</body>
+</html>
